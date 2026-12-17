@@ -169,7 +169,12 @@ public final class WakeWordTokenizer {
                 String word = p.substring(i, j).toUpperCase(Locale.US);
                 String phones = english.get(word);
                 if (phones == null) {
-                    return Result.fail(Err.UNKNOWN_ENGLISH, word);
+                    // Known words use the bundled CMU dictionary (with real stress).
+                    // For OOV spellings, use the offline G2P decision-tree fallback.
+                    phones = EnglishG2pFallback.convert(p.substring(i, j));
+                    if (phones == null || phones.isEmpty()) {
+                        return Result.fail(Err.UNKNOWN_ENGLISH, word);
+                    }
                 }
                 for (String t : phones.split("\\s+")) {
                     tokens.add(t);
